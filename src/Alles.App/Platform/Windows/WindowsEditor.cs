@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Alles.Core.Text;
@@ -18,6 +19,8 @@ sealed unsafe class WindowsEditor : IEditor
     readonly Lazy<IUIAutomation?> _automation = new(CreateAutomation);
     IUIAutomationTextRange? _selection;
     EditorView? _view;
+    long _sentAt;
+    string? _typed;
 
     static IUIAutomation? CreateAutomation()
     {
@@ -55,6 +58,7 @@ sealed unsafe class WindowsEditor : IEditor
             }
         }
         Send(inputs);
+        _typed = text.Length > 24 ? text[^24..] : text;
     }
 
     public void Press(Chord chord, int count = 1)
@@ -94,8 +98,9 @@ sealed unsafe class WindowsEditor : IEditor
         for (var waited = 0; waited < 600 && ModifierKeys.Any(k => GetAsyncKeyState(k) < 0); waited += 15) Thread.Sleep(15);
     }
 
-    static void Send(List<Input> inputs)
+    void Send(List<Input> inputs)
     {
+        _typed = null;
         // Short bursts with a breather: some apps drop input when their queue fills at once.
         const int burst = 60;
         var all = CollectionsMarshal.AsSpan(inputs);
@@ -105,13 +110,29 @@ sealed unsafe class WindowsEditor : IEditor
             fixed (Input* p = part) SendInput((uint)part.Length, p, sizeof(Input));
             if (at + burst < all.Length) Thread.Sleep(4);
         }
-        // Let the app handle this before anything reads its text back.
-        Thread.Sleep(12);
+        _sentAt = Stopwatch.GetTimestamp();
     }
 
     static string Normalize(string? text) => (text ?? "").Replace("\r\n", "\n").Replace('\r', '\n');
 
     public EditorView? Read()
+    {
+        // Keys queue up in the other app, and browsers report their text a moment late. Reading too soon would give
+        // the text from before the last words, so wait until those words show up, or until the text stops changing.
+        const int patience = 600, pause = 40;
+        var view = ReadNow();
+        while (view is not null && Stopwatch.GetElapsedTime(_sentAt).TotalMilliseconds < patience)
+        {
+            if (_typed is not null && view.Selection.Length == 0 && view.Text[..view.Selection.Start].EndsWith(_typed, StringComparison.Ordinal)) break;
+            Thread.Sleep(pause);
+            var next = ReadNow();
+            if (_typed is null && next == view && Stopwatch.GetElapsedTime(_sentAt).TotalMilliseconds > patience / 3) break;
+            view = next;
+        }
+        return view;
+    }
+
+    EditorView? ReadNow()
     {
         (_selection, _view) = (null, null);
         try
@@ -150,7 +171,13 @@ sealed unsafe class WindowsEditor : IEditor
             // Apps count characters differently around line breaks and objects. Never select the wrong words.
             if (Normalize(range.GetText(-1)) != expected) return false;
             range.Select();
-            return true;
+            // Browsers apply this later, and some apps ignore it. Text typed before then would land in the wrong place.
+            for (var waited = 0; waited < 600; waited += 40)
+            {
+                if (ReadNow() is { } now && now.Text.Substring(now.Selection.Start, now.Selection.Length) == expected) return true;
+                Thread.Sleep(40);
+            }
+            return false;
         }
         catch (Exception e) when (e is COMException or InvalidCastException or NotImplementedException) { return false; }
     }

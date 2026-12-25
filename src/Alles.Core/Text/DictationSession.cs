@@ -419,23 +419,27 @@ public sealed class DictationSession(IEditor editor, Func<Settings> settings)
             Notice?.Invoke(text.Length == 0 ? "This app doesn’t share its text" : "Nothing before the cursor");
             return;
         }
-        if (view is not null)
-        {
-            _selected = null;
-            if (editor.Select(found)) _stale = true;
-            else Notice?.Invoke("This app doesn’t allow that selection");
-            return;
-        }
-        SelectByKeys(text, cursor, found);
+        if (view is null) SelectByKeys(text, cursor, found, text.Length);
+        else if (editor.Select(found)) (_selected, _stale) = (null, true);
+        else if (CanUseKeys(view, found)) SelectByKeys(text, cursor, found, cursor, view.Selection.Length > 0);
+        else Notice?.Invoke("This app doesn’t allow that selection");
     }
 
-    /// <summary>Selects by moving the cursor, for apps that do not expose their text. Relies on knowing what was typed.</summary>
-    void SelectByKeys(string text, int cursor, Span span)
+    /// <summary>
+    /// Whether arrow keys can reach a span the app refused to select: it must lie behind the cursor, not too far away,
+    /// and the failed attempt must not have moved anything.
+    /// </summary>
+    bool CanUseKeys(EditorView view, Span span) =>
+        span.End <= view.Selection.Start && view.Selection.Start - span.Start < 1500 && editor.Read() == view;
+
+    /// <summary>Selects by moving the cursor, for apps that hide their text or refuse a selection.</summary>
+    /// <param name="end">Where the dictated text ends, so that typing over the selection keeps the spacing right.</param>
+    void SelectByKeys(string text, int cursor, Span span, int end, bool collapse = false)
     {
-        if (_selected is not null) editor.Press(new Chord(Keys.Left)); // collapses to the start of the selection
+        if (collapse || _selected is not null) editor.Press(new Chord(Keys.Left)); // collapses to the start of the selection
         if (cursor > span.End) editor.Press(new Chord(Keys.Left), Strokes(text[span.End..cursor]));
         editor.Press(new Chord(Keys.Left, Mods.Shift), Strokes(text.Substring(span.Start, span.Length)));
-        (_selected, _selectedAtEnd) = (text.Substring(span.Start, span.Length), span.End == text.Length);
+        (_selected, _selectedAtEnd) = (text.Substring(span.Start, span.Length), span.End == end);
     }
 
     void OnPhrase(Edit edit, StringBuilder words)
@@ -449,19 +453,24 @@ public sealed class DictationSession(IEditor editor, Func<Settings> settings)
             Do(new Say(edit.Spoken!), false, words);
             return;
         }
-        if (view is not null)
+        if (view is not null && editor.Select(span))
         {
-            if (!editor.Select(span)) { Notice?.Invoke("This app doesn’t allow that selection"); return; }
-            if (edit.Kind == EditKind.Select) { _selected = null; _stale = true; return; }
+            (_selected, _stale) = (null, true);
+            if (edit.Kind == EditKind.Select) return;
             editor.Press(Shortcut(edit.Kind));
             editor.Select(view.Selection);
             return;
         }
+        if (view is not null && (view.Selection.Length > 0 || !CanUseKeys(view, span)))
+        {
+            Notice?.Invoke("This app doesn’t allow that selection");
+            return;
+        }
         Deselect();
-        SelectByKeys(text, text.Length, span);
+        SelectByKeys(text, cursor, span, cursor);
         if (edit.Kind == EditKind.Select) return;
         editor.Press(Shortcut(edit.Kind));
-        editor.Press(new Chord(Keys.Right), 1 + Strokes(text[span.End..]));
+        editor.Press(new Chord(Keys.Right), 1 + Strokes(text[span.End..cursor]));
         _selected = null;
     }
 }

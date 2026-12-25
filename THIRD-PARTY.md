@@ -56,6 +56,23 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Packed into Alles.exe
+
+Under the MIT License, whose text appears above under Silero VAD:
+
+- .NET runtime, CommunityToolkit.Mvvm, SkiaSharp and HarfBuzzSharp: Copyright (c) .NET Foundation, Microsoft Corporation and contributors
+- ONNX Runtime: Copyright (c) Microsoft Corporation
+- Avalonia: Copyright (c) The AvaloniaUI Project
+- MicroCom: Copyright (c) 2021 Nikita Tsukanov
+- NAudio: Copyright (c) 2026 Mark Heath
+- Interop.UIAutomationClient: Copyright (c) 2019 Roman
+
+Under other licences:
+
+- sherpa-onnx: Copyright 2019-2023 Xiaomi Corporation, Apache License 2.0, in [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt)
+- ANGLE: Copyright The ANGLE Project Authors, in [licenses/ANGLE.txt](licenses/ANGLE.txt)
+- Skia, HarfBuzz and the libraries inside them: in [licenses/SkiaSharp.txt](licenses/SkiaSharp.txt)
+
 ## Downloaded by the app
 
 NVIDIA Parakeet TDT 0.6B v2 and v3 (CC BY 4.0) and Moonshine base (MIT), in the ONNX conversions published by the sherpa-onnx project.

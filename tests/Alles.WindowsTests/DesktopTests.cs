@@ -20,9 +20,10 @@ public sealed class DesktopTests(ITestOutputHelper output) : IDisposable
     readonly string _folder = Directory.CreateTempSubdirectory("alles-win").FullName;
     public void Dispose() { try { Directory.Delete(_folder, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
 
-    static DictationSession Session(IEditor editor, Settings settings)
+    DictationSession Session(IEditor editor, Settings settings)
     {
         var session = new DictationSession(editor, () => settings);
+        session.Notice += n => output.WriteLine("Notice: " + n);
         session.ReloadDictionary();
         return session;
     }

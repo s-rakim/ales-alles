@@ -245,6 +245,29 @@ public class DictationTests
     }
 
     [Fact]
+    public void Arrow_keys_take_over_when_an_app_refuses_to_select()
+    {
+        var (editor, session) = Start();
+        editor.Selectable = false;
+        editor.Set(" And typed afterwards.", 0);
+        session.Hear("One is here. Two is here. Three is here.", 1);
+        session.Hear("Select previous sentence.", 1);
+        Assert.Equal("Three is here.", editor.Selected);
+        session.Hear("Select previous sentence.", 1);
+        Assert.Equal("Two is here.", editor.Selected);
+        session.Hear("Select previous sentence.", 1);
+        session.Hear("Press right.", 1);
+        editor.Set("One is here. Two is here. And typed afterwards.", 25);
+        session.UserActed();
+        session.Hear("Bold one.", 1);
+        Assert.Equal(["Ctrl+B:One"], editor.Shortcuts);
+        Assert.Equal(25, editor.Caret);
+        session.Hear("Select previous sentence.", 1);
+        session.Hear("The second one changed.", 1);
+        Assert.Equal("One is here. The second one changed. And typed afterwards.", editor.Text);
+    }
+
+    [Fact]
     public void Selecting_a_paragraph_and_the_sentence_at_the_cursor()
     {
         var (editor, session) = Start();

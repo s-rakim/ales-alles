@@ -45,3 +45,30 @@ jobs:
         with:
           name: pictures
           path: shots
+
+  # Runs only when every step above passed. Raise <Version> in Directory.Build.props to publish a new release.
+  release:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: Alles
+          path: dist
+      - name: Publish the tested Alles.exe
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "v$version is already published"
+            exit 0
+          fi
+          cat THIRD-PARTY.md licenses/*.txt > dist/THIRD-PARTY-NOTICES.txt
+          { cat RELEASE.md; echo; echo "SHA-256 of Alles.exe: \`$(sha256sum dist/Alles.exe | cut -d' ' -f1)\`"; } > notes.md
+          gh release create "v$version" dist/Alles.exe dist/THIRD-PARTY-NOTICES.txt --target "$GITHUB_SHA" --title "Alles $version" --notes-file notes.md

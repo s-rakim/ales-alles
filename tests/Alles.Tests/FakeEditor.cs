@@ -11,6 +11,8 @@ sealed class FakeEditor(bool readable = true) : IEditor
 
     public nint Window { get; set; } = 1;
     public bool Readable { get; } = readable;
+    /// <summary>False for apps that show their text but ignore requests to select it.</summary>
+    public bool Selectable { get; set; } = true;
     public List<string> Shortcuts { get; } = [];
     public string Text => _text.ToString();
     public int Caret => _caret;
@@ -74,7 +76,7 @@ sealed class FakeEditor(bool readable = true) : IEditor
 
     public bool Select(Span span)
     {
-        SelectAt(span.Start, span.Length);
-        return true;
+        if (Selectable) SelectAt(span.Start, span.Length);
+        return Selectable;
     }
 }

@@ -18,7 +18,7 @@ public static class ModelCatalog
 {
     public static readonly SpeechModel[] All =
     [
-        new("parakeet-en", "English, most accurate", "Best for daily use. Needs about 2 GB of free memory.", "English", ModelKind.Parakeet,
+        new("parakeet-en", "English, most accurate", "Best for daily use. Uses about 1\u00a0GB of memory.", "English", ModelKind.Parakeet,
             "csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8", "c71fb9dd741f3f98f5149db796c59affd29341f3",
             [
                 new("encoder.int8.onnx", 652282309, "928beda4b0aeebed5f577a60d7047a798228073fc3d32782ed3e7526f5760353"),

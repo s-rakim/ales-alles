@@ -13,6 +13,11 @@ sealed class DesktopFactAttribute : FactAttribute
     public DesktopFactAttribute() { if (!OperatingSystem.IsWindows()) Skip = "Needs a Windows desktop"; }
 }
 
+sealed class DesktopTheoryAttribute : TheoryAttribute
+{
+    public DesktopTheoryAttribute() { if (!OperatingSystem.IsWindows()) Skip = "Needs a Windows desktop"; }
+}
+
 /// <summary>Mouse, windows and pictures of the real screen.</summary>
 static unsafe class Desktop
 {

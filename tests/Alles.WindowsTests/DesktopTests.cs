@@ -33,9 +33,11 @@ public sealed class DesktopTests(ITestOutputHelper output) : IDisposable
         Automations = [new() { Phrases = ["sign off"], Actions = [new() { Kind = ActionKind.EnterText, Value = "Grüße,\nZoë 🙂" }] }],
     };
 
-    [DesktopFact]
-    public void Notepad_can_be_dictated_into_and_edited()
+    // Three rounds each, because timing faults can pass once by luck.
+    [DesktopTheory, InlineData(1), InlineData(2), InlineData(3)]
+    public void Notepad_can_be_dictated_into_and_edited(int round)
     {
+        output.WriteLine($"Round {round}");
         using var app = TargetApp.Notepad();
         var editor = new WindowsEditor();
         var session = Session(editor, WithSignature());
@@ -64,9 +66,10 @@ public sealed class DesktopTests(ITestOutputHelper output) : IDisposable
         Desktop.Shoot("notepad");
     }
 
-    [DesktopFact]
-    public void A_web_page_can_be_dictated_into_and_edited()
+    [DesktopTheory, InlineData(1), InlineData(2), InlineData(3)]
+    public void A_web_page_can_be_dictated_into_and_edited(int round)
     {
+        output.WriteLine($"Round {round}");
         using var app = TargetApp.Browser();
         var editor = new WindowsEditor();
         var session = Session(editor, WithSignature());

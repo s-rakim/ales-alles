@@ -120,20 +120,26 @@ sealed unsafe class WindowsEditor : IEditor
         // Keys queue up in the other app, and browsers report their text a moment late. Reading too soon would give
         // the text from before the last words, so wait until those words show up, or until the text stops changing.
         const int patience = 600, pause = 40;
-        var view = ReadNow();
-        while (view is not null && Stopwatch.GetElapsedTime(_sentAt).TotalMilliseconds < patience)
+        var view = ReadNow(out var busy);
+        while ((view is not null || busy) && Stopwatch.GetElapsedTime(_sentAt).TotalMilliseconds < patience)
         {
-            if (_typed is not null && view.Selection.Length == 0 && view.Text[..view.Selection.Start].EndsWith(_typed, StringComparison.Ordinal)) break;
+            if (_typed is not null && view is { Selection.Length: 0 } && view.Text[..view.Selection.Start].EndsWith(_typed, StringComparison.Ordinal)) break;
             Thread.Sleep(pause);
-            var next = ReadNow();
-            if (_typed is null && next == view && Stopwatch.GetElapsedTime(_sentAt).TotalMilliseconds > patience / 3) break;
+            var next = ReadNow(out busy);
+            if (_typed is null && next is not null && next == view && Stopwatch.GetElapsedTime(_sentAt).TotalMilliseconds > patience / 3) break;
             view = next;
         }
         return view;
     }
 
-    EditorView? ReadNow()
+    /// <summary>What UI Automation throws when an app is gone, slow, or does not support what was asked.</summary>
+    static bool IsRefusal(Exception e) => e is COMException or InvalidCastException or NotImplementedException or NotSupportedException
+        or TimeoutException or InvalidOperationException or ArgumentException or UnauthorizedAccessException;
+
+    /// <param name="busy">True when the text changed during the read, so trying again makes sense.</param>
+    EditorView? ReadNow(out bool busy)
     {
+        busy = false;
         (_selection, _view) = (null, null);
         try
         {
@@ -155,7 +161,11 @@ sealed unsafe class WindowsEditor : IEditor
             _selection = selection;
             return _view = new EditorView(head + middle + Normalize(after.GetText(-1)), new Span(head.Length, middle.Length));
         }
-        catch (Exception e) when (e is COMException or InvalidCastException or NotImplementedException or TimeoutException) { return null; }
+        catch (Exception e) when (IsRefusal(e))
+        {
+            busy = e is InvalidOperationException;
+            return null;
+        }
     }
 
     public bool Select(Span span)
@@ -174,12 +184,12 @@ sealed unsafe class WindowsEditor : IEditor
             // Browsers apply this later, and some apps ignore it. Text typed before then would land in the wrong place.
             for (var waited = 0; waited < 600; waited += 40)
             {
-                if (ReadNow() is { } now && now.Text.Substring(now.Selection.Start, now.Selection.Length) == expected) return true;
+                if (ReadNow(out _) is { } now && now.Text.Substring(now.Selection.Start, now.Selection.Length) == expected) return true;
                 Thread.Sleep(40);
             }
             return false;
         }
-        catch (Exception e) when (e is COMException or InvalidCastException or NotImplementedException) { return false; }
+        catch (Exception e) when (IsRefusal(e)) { return false; }
     }
 
     static void MoveBoth(IUIAutomationTextRange range, int by)

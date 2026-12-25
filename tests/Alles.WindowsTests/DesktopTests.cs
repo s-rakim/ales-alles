@@ -291,6 +291,7 @@ public sealed class DesktopTests(ITestOutputHelper output) : IDisposable
             output.WriteLine($"Typed after {clock.Elapsed.TotalSeconds:0.0} s: {Text()}");
             Assert.Contains("Thursday morning", Text(), StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("projector", Text(), StringComparison.OrdinalIgnoreCase);
+            Assert.EndsWith(", so come early.", Text(), StringComparison.OrdinalIgnoreCase);
 
             // Opening Alles again brings up settings in the copy that is already running.
             using (var second = Process.Start(new ProcessStartInfo(exe!, $"--data \"{_folder}\""))!) Assert.True(second.WaitForExit(30000), "The second copy kept running");

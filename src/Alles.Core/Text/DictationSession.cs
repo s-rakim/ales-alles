@@ -48,6 +48,7 @@ public sealed class DictationSession(IEditor editor, Func<Settings> settings)
     nint _window;
     volatile bool _stale = true;
     string? _awaiting;
+    bool _guessedStop;
 
     public event Action<string>? Notice;
     public event Action<EditPreview?>? PreviewChanged;
@@ -70,6 +71,8 @@ public sealed class DictationSession(IEditor editor, Func<Settings> settings)
             Sync();
             if (_awaiting is not null && acts is not [Edit { Kind: EditKind.Apply or EditKind.Cancel }]) EndPreview();
 
+            if (acts[0] is Mark { Glue: Glue.Left } said && IsStop(said.Text)) DropGuessedStop();
+            _guessedStop = false;
             var words = new StringBuilder();
             for (var i = 0; i < acts.Count; i++)
             {
@@ -78,6 +81,7 @@ public sealed class DictationSession(IEditor editor, Func<Settings> settings)
                 Do(address && acts[i] is Say name ? name with { Text = LowerLastWord(name.Text) } : acts[i], acts.Count == 1, words, address);
             }
             Flush();
+            _guessedStop = acts[^1] is Say && words.Length > 0 && IsStop(words[^1].ToString());
             if (words.Length > 0) Dictated?.Invoke(words.ToString().Trim(), seconds);
         }
     }
@@ -106,6 +110,24 @@ public sealed class DictationSession(IEditor editor, Func<Settings> settings)
             _changes.Clear();
         }
         _composer.Prime(before);
+    }
+
+    static bool IsStop(string text) => text is "." or "," or ";" or ":" or "?" or "!" or "…";
+
+    /// <summary>
+    /// The recogniser ends most phrases with punctuation of its own. When the next thing said is "comma" or "question
+    /// mark", that is what the speaker wanted there, so the guess makes way.
+    /// </summary>
+    void DropGuessedStop()
+    {
+        if (!_guessedStop || _selected is not null || _typed.Count == 0 || !IsStop(_typed[^1][^1..])) return;
+        // Keep undo in step with what is left on the page.
+        if (_changes.TryPeek(out var change) && change is Typed typed && typed.Text.Length > 1)
+        {
+            _changes.Pop();
+            _changes.Push(new Typed(typed.Text[..^1]));
+        }
+        Remove(_typed[^1][^1..]);
     }
 
     static string LowerLastWord(string text)

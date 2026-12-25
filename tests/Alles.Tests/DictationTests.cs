@@ -65,6 +65,30 @@ public class DictationTests
         Assert.Equal("Yesterday I met, Sarah from the office downtown.", Say("Yesterday I met comma", "Sarah from the office downtown."));
     }
 
+    [Theory]
+    [InlineData("The early train leaves at nine.", "Comma, so come early.", "The early train leaves at nine, so come early.")]
+    [InlineData("The early train leaves at nine,", "comma so come early.", "The early train leaves at nine, so come early.")]
+    [InlineData("Will the train be late.", "Question mark.", "Will the train be late?")]
+    [InlineData("The early train leaves at nine.", "Period.", "The early train leaves at nine.")]
+    [InlineData("The early train leaves at nine period", "Comma.", "The early train leaves at nine.,")]
+    public void Spoken_punctuation_after_a_pause_replaces_the_guess(string first, string second, string typed)
+    {
+        foreach (var readable in new[] { true, false })
+        {
+            var (editor, session) = Start(readable);
+            session.Hear(first, 1);
+            session.Hear(second, 1);
+            Assert.Equal(typed, editor.Text);
+            session.Hear("Undo that.", 1);
+            session.Hear("Undo that.", 1);
+            Assert.Equal("", editor.Text);
+        }
+    }
+
+    [Fact]
+    public void A_misheard_comma_is_still_a_comma() =>
+        Assert.Equal("The early train leaves at nine, so come early.", Say("The early train leaves at nine. Kama. So come early."));
+
     [Fact]
     public void A_fragment_in_an_empty_field_loses_its_full_stop()
     {

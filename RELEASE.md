@@ -1,6 +1,8 @@
 Faster, with about half as many mistakes.
 
-**What's new**
+**Fixed in 1.1.1:** saying "comma" or "question mark" after a pause no longer leaves doubled punctuation such as `,,`.
+
+**New in 1.1**
 
 - Words at the start and end of a phrase no longer get cut off. On a set of recorded speech, word errors fell from 5.9% to 3.0%.
 - Text appears sooner. Alles starts recognising while you pause, works out the best way to use your processor the first time it starts, and asks Windows 11 not to slow it down in the background.

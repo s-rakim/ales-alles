@@ -25,7 +25,8 @@ public static class Symbols
                     d.TryAdd(form, new Entry(text, glue));
         }
 
-        Plain(",", Glue.Left, true, "comma");
+        // "Kama" is what the recogniser often hears for a clipped "comma".
+        Plain(",", Glue.Left, true, "comma", "kama");
         Plain(".", Glue.Left, true, "period", "full stop");
         Plain("?", Glue.Left, false, "question mark");
         Plain("!", Glue.Left, false, "exclamation mark", "exclamation point");
@@ -104,7 +105,7 @@ public static class Symbols
         ["colon"] = ["cancer", "polyp", "polyps", "surgery", "screening", "cleanse"],
         ["comma"] = ["separated", "splice", "splices", "delimited"],
         ["hyphen"] = ["ated"],
-        ["apostrophe"] = [],
+        ["kama"] = ["sutra"],
     };
 
     /// <summary>False when a guarded name reads as a normal word here, as in "a trial period of ten days".</summary>

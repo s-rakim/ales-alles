@@ -6,7 +6,7 @@
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <InvariantGlobalization>false</InvariantGlobalization>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Product>Alles</Product>
     <Company>s-rakim</Company>
     <Copyright>Copyright (c) 2026 s-rakim</Copyright>

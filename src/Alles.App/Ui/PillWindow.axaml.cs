@@ -23,7 +23,7 @@ public partial class PillWindow : Window
     readonly Host? _host;
     readonly DispatcherTimer _frames = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16) };
     ScreenBehind? _behind;
-    bool _readable, _overDark, _still;
+    bool _overDark, _still;
     PixelPoint _grabbedAt, _origin;
     bool _dragging;
 
@@ -44,7 +44,7 @@ public partial class PillWindow : Window
         host.LookChanged += ApplyLook;
         Opened += (_, _) =>
         {
-            _readable = platform.PrepareOverlay(this);
+            platform.PrepareOverlay(this);
             ApplyLook();
             Place();
         };
@@ -60,10 +60,11 @@ public partial class PillWindow : Window
     {
         if (_host is null) return;
         var size = _host.Settings.PillSize / 100.0;
+        Glass.Tint = _host.Settings.Tint;
         if (size > 0) Scale.LayoutTransform = new ScaleTransform(size, size);
-        if (_host.Settings.LiveGlass && _readable)
+        if (_platform!.SeeBehind(this, _host.Settings is { LiveGlass: true, PillSize: > 0 }))
         {
-            _behind ??= new ScreenBehind(_platform!, (image, light) => Dispatcher.UIThread.Post(() => ShowBehind(image, light)));
+            _behind ??= new ScreenBehind(_platform, (image, light) => Dispatcher.UIThread.Post(() => ShowBehind(image, light)));
             WatchBehind();
         }
         else

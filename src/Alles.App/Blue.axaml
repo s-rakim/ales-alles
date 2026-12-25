@@ -1,0 +1,27 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Replaces the green colours in Theme.axaml. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="Porcelain" Color="#F3F5F8" />
+      <SolidColorBrush x:Key="Sheet" Color="#FCFDFE" />
+      <SolidColorBrush x:Key="Well" Color="#EDF1F6" />
+      <SolidColorBrush x:Key="Ink" Color="#111B2A" />
+      <SolidColorBrush x:Key="Mist" Color="#53606F" />
+      <SolidColorBrush x:Key="Tide" Color="#1D5FC4" />
+      <SolidColorBrush x:Key="TideDeep" Color="#174EA3" />
+      <SolidColorBrush x:Key="OnTide" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Shallows" Color="#DEE8F7" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="Porcelain" Color="#0F141B" />
+      <SolidColorBrush x:Key="Sheet" Color="#151B24" />
+      <SolidColorBrush x:Key="Well" Color="#0F141B" />
+      <SolidColorBrush x:Key="Ink" Color="#E8EDF4" />
+      <SolidColorBrush x:Key="Mist" Color="#A0AEBF" />
+      <SolidColorBrush x:Key="Tide" Color="#8DBBFF" />
+      <SolidColorBrush x:Key="TideDeep" Color="#A5CAFF" />
+      <SolidColorBrush x:Key="OnTide" Color="#08203F" />
+      <SolidColorBrush x:Key="Shallows" Color="#1D2C42" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

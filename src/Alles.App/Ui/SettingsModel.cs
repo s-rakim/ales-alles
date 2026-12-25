@@ -105,6 +105,15 @@ public sealed partial class SettingsModel : ObservableObject
     public string PillSizeText => S.PillSize == 0 ? "Hidden" : $"{S.PillSize}%";
     public bool LiveGlass { get => S.LiveGlass; set { S.LiveGlass = value; _host.ApplyLook(); } }
     public int Theme { get => (int)S.Theme; set { S.Theme = (ThemeChoice)value; _host.ApplyLook(); } }
+    public bool Green { get => S.Tint == Tint.Green; set { if (value) SetTint(Tint.Green); } }
+    public bool Blue { get => S.Tint == Tint.Blue; set { if (value) SetTint(Tint.Blue); } }
+    void SetTint(Tint tint)
+    {
+        S.Tint = tint;
+        OnPropertyChanged(nameof(Green));
+        OnPropertyChanged(nameof(Blue));
+        _host.ApplyLook();
+    }
     public bool Sounds { get => S.Sounds; set { S.Sounds = value; _host.Save(); } }
     public bool StartWithWindows { get => _platform.StartWithWindows; set => _platform.StartWithWindows = value; }
     public bool AutoPunctuation { get => S.AutoPunctuation; set { S.AutoPunctuation = value; _host.Save(); } }

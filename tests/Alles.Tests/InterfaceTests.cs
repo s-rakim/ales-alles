@@ -64,11 +64,12 @@ public sealed class InterfaceTests : IDisposable
         picture.Encode(file, SKEncodedImageFormat.Png, 100);
     }
 
-    SettingsWindow OpenSettings(DesktopStub platform, ThemeVariant theme)
+    SettingsWindow OpenSettings(DesktopStub platform, ThemeVariant theme, Tint tint)
     {
         var store = new Store(_folder);
         store.Save(new Settings
         {
+            Tint = tint,
             Dictionary = [new() { Term = "Siobhán", SoundsLike = "shiv on, chevron" }, new() { Term = "Kubernetes" }],
             Automations =
             [
@@ -80,33 +81,34 @@ public sealed class InterfaceTests : IDisposable
         host.History.Add("Order seed potatoes before the end of the month.", 3, true);
         host.History.Add("Can we move Thursday’s call to four? I’d like Ines to join, and she’s travelling in the morning.", 6, true);
         Application.Current!.RequestedThemeVariant = theme;
+        ((Alles.App.App)Application.Current).UseTint(tint);
         var window = new SettingsWindow { DataContext = new SettingsModel(host, platform) };
         window.SetRenderScaling(Scale);
         window.Show();
         return window;
     }
 
-    [Theory, InlineData("Light"), InlineData("Dark")]
-    public Task Every_settings_page_draws(string theme) => Ui.Dispatch(() =>
+    [Theory, InlineData("Light", Tint.Green), InlineData("Dark", Tint.Blue), InlineData("Light", Tint.Blue), InlineData("Dark", Tint.Green)]
+    public Task Every_settings_page_draws(string theme, Tint tint) => Ui.Dispatch(() =>
     {
-        var window = OpenSettings(new DesktopStub(), theme == "Light" ? ThemeVariant.Light : ThemeVariant.Dark);
+        var window = OpenSettings(new DesktopStub(), theme == "Light" ? ThemeVariant.Light : ThemeVariant.Dark, tint);
         var model = (SettingsModel)window.DataContext!;
         foreach (var page in SettingsModel.Pages)
         {
             model.GoTo(page.Id);
             using var picture = Capture(window);
             Assert.True(picture.Pixels.Distinct().Count() > 50, $"{page.Id} is blank");
-            Keep(picture, $"settings-{page.Id}-{theme.ToLower()}");
+            Keep(picture, $"settings-{page.Id}-{theme.ToLower()}-{tint.ToString().ToLower()}");
         }
         model.GoTo("automations");
         model.EditAutomationCommand.Execute(model.Automations[1]);
         using var editing = Capture(window);
-        Keep(editing, $"settings-automation-edit-{theme.ToLower()}");
+        Keep(editing, $"settings-automation-edit-{theme.ToLower()}-{tint.ToString().ToLower()}");
         window.Close();
     }, CancellationToken.None);
 
-    [Fact]
-    public Task Glass_stays_readable_over_light_and_dark_and_fills_while_listening() => Ui.Dispatch(() =>
+    [Theory, InlineData(Tint.Green), InlineData(Tint.Blue)]
+    public Task Glass_stays_readable_over_light_and_dark_and_fills_while_listening(Tint tint) => Ui.Dispatch(() =>
     {
         var scenePath = Shots is null ? null : Path.Combine(Shots, "scene.png");
         using var scene = scenePath is not null && File.Exists(scenePath) ? SKBitmap.Decode(scenePath) : Stripes();
@@ -120,6 +122,7 @@ public sealed class InterfaceTests : IDisposable
         {
             var platform = new DesktopStub();
             var host = new Host(platform, new Store(_folder)) { State = state };
+            host.Settings.Tint = tint;
             var pill = new PillWindow(host, platform);
             pill.SetRenderScaling(Scale);
             pill.Show();
@@ -145,7 +148,7 @@ public sealed class InterfaceTests : IDisposable
             canvas.DrawBitmap(picture, at.X, at.Y);
             pill.Close();
         }
-        Keep(scene, "pill");
+        Keep(scene, $"pill-{tint.ToString().ToLower()}");
         Assert.Empty(tooFaint);
     }, CancellationToken.None);
 

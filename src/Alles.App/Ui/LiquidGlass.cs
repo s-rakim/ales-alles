@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Alles.Core.Data;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -29,6 +30,7 @@ public sealed class LiquidGlass : Control
         uniform float4 veilLight;
         uniform float4 veilDark;
         uniform float4 liquid;
+        uniform float4 sunlit;   // liquid with light coming through it
 
         float edge(float2 p) {
             float2 half_ = size * .5 - inset;
@@ -75,7 +77,7 @@ public sealed class LiquidGlass : Control
             // Deep water in the middle, light passing through at the edges and just under the surface.
             float sunk = clamp(depth / h, 0., 1.);
             half3 deep = half3(liquid.rgb);
-            half3 lit = half3(.16, .74, .63);
+            half3 lit = half3(sunlit.rgb);
             float glow = .75 * pow(rim, 3.) * smoothstep(.35, 1., sunk) + .30 * exp(-sunk * 9.);
             half3 water = mix(seen, mix(deep, lit, half(clamp(glow, 0., 1.))), half(liquid.a) * half(mix(.72, 1., frost)));
             half3 color = mix(glass, water, half(wet));
@@ -99,6 +101,15 @@ public sealed class LiquidGlass : Control
         }
         """;
 
+    /// <summary>Frosting over light and dark content, then the liquid. The last number is strength.</summary>
+    sealed record Palette(float[] VeilLight, float[] VeilDark, float[] Liquid, float[] Sunlit);
+
+    static readonly Dictionary<Tint, Palette> Colors = new()
+    {
+        [Tint.Green] = new([.76f, .93f, .83f, .62f], [.035f, .15f, .09f, .58f], [.02f, .37f, .21f, .88f], [.25f, .85f, .50f, 1]),
+        [Tint.Blue] = new([.76f, .88f, 1f, .64f], [.04f, .10f, .22f, .58f], [.03f, .28f, .64f, .88f], [.36f, .74f, 1f, 1]),
+    };
+
     static readonly SKRuntimeEffect Program = SKRuntimeEffect.CreateShader(Shader, out var errors) ?? throw new InvalidOperationException(errors);
     static readonly long Epoch = Stopwatch.GetTimestamp();
 
@@ -110,6 +121,7 @@ public sealed class LiquidGlass : Control
     public double Voice { get; set; }
     /// <summary>1 when the glass sits over dark content, 0 over light.</summary>
     public double Darkness { get; set; }
+    public Tint Tint { get; set; }
 
     /// <summary>Hands over a picture of the screen behind this control. Null switches to frosted glass.</summary>
     public void SetBehind(SKImage? image)
@@ -172,9 +184,11 @@ public sealed class LiquidGlass : Control
         uniforms["time"] = time;
         uniforms["dark"] = dark;
         uniforms["live"] = screen is null ? 0f : 1f;
-        uniforms["veilLight"] = new[] { .97f, .99f, .985f, .57f };
-        uniforms["veilDark"] = new[] { .06f, .10f, .09f, .55f };
-        uniforms["liquid"] = new[] { .012f, .30f, .255f, .88f };
+        var colors = Colors[Tint];
+        uniforms["veilLight"] = colors.VeilLight;
+        uniforms["veilDark"] = colors.VeilDark;
+        uniforms["liquid"] = colors.Liquid;
+        uniforms["sunlit"] = colors.Sunlit;
         using var shader = Program.ToShader(uniforms, children);
         using var paint = new SKPaint { Shader = shader, IsAntialias = true };
         canvas.DrawRect(0, 0, w, h, paint);

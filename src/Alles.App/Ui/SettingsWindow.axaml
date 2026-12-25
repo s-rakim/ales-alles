@@ -43,6 +43,13 @@
               <ToggleSwitch Grid.Column="1" IsChecked="{Binding LiveGlass}" AutomationProperties.Name="Live glass" />
             </Grid></Border>
             <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="name" Text="Color" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="18">
+                <RadioButton GroupName="tint" IsChecked="{Binding Green}" MinWidth="0"><StackPanel Orientation="Horizontal" Spacing="7"><Ellipse Width="14" Height="14" Fill="#1F8A5B" VerticalAlignment="Center" /><TextBlock Text="Green" /></StackPanel></RadioButton>
+                <RadioButton GroupName="tint" IsChecked="{Binding Blue}" MinWidth="0"><StackPanel Orientation="Horizontal" Spacing="7"><Ellipse Width="14" Height="14" Fill="#2F74DB" VerticalAlignment="Center" /><TextBlock Text="Blue" /></StackPanel></RadioButton>
+              </StackPanel>
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
               <TextBlock Classes="name" Text="Theme" VerticalAlignment="Center" />
               <ComboBox Grid.Column="1" Width="190" SelectedIndex="{Binding Theme}" AutomationProperties.Name="Theme"><ComboBoxItem Content="Match Windows" /><ComboBoxItem Content="Light" /><ComboBoxItem Content="Dark" /></ComboBox>
             </Grid></Border>

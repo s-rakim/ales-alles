@@ -35,7 +35,8 @@ public sealed class DesktopStub : IPlatform
     public void Chime(bool starting) { }
     public bool StartWithWindows { get; set; }
     public bool AnimationsEnabled => true;
-    public bool PrepareOverlay(Window window) => false;
+    public void PrepareOverlay(Window window) { }
+    public bool SeeBehind(Window window, bool on) => false;
     public bool GrabScreen(PixelRect area, byte[] pixels) => false;
     public void Dispose() { }
 }

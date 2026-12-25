@@ -40,9 +40,13 @@ public interface IPlatform : IDisposable
     bool StartWithWindows { get; set; }
     bool AnimationsEnabled { get; }
 
-    /// <summary>Keeps the pill from taking focus and, where possible, out of what <see cref="GrabScreen"/> sees.</summary>
-    /// <returns>True if the screen behind the window can be read.</returns>
-    bool PrepareOverlay(Window window);
+    /// <summary>Keeps the pill from taking focus when it is clicked.</summary>
+    void PrepareOverlay(Window window);
+    /// <summary>
+    /// Hides the window from screen capture, so <see cref="GrabScreen"/> sees what is behind it, or shows it again.
+    /// </summary>
+    /// <returns>True if the screen behind the window can now be read.</returns>
+    bool SeeBehind(Window window, bool on);
     /// <summary>Copies screen pixels as BGRA into <paramref name="pixels"/>.</summary>
     bool GrabScreen(PixelRect area, byte[] pixels);
 }

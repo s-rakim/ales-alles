@@ -16,10 +16,10 @@
           <SolidColorBrush x:Key="Mist" Color="#51655F" />
           <SolidColorBrush x:Key="Hairline" Color="#1A10231F" />
           <SolidColorBrush x:Key="Outline" Color="#82948E" />
-          <SolidColorBrush x:Key="Tide" Color="#0D6A5B" />
-          <SolidColorBrush x:Key="TideDeep" Color="#0A574B" />
+          <SolidColorBrush x:Key="Tide" Color="#16704A" />
+          <SolidColorBrush x:Key="TideDeep" Color="#115A3B" />
           <SolidColorBrush x:Key="OnTide" Color="#FFFFFF" />
-          <SolidColorBrush x:Key="Shallows" Color="#DCEBE6" />
+          <SolidColorBrush x:Key="Shallows" Color="#DDEEE4" />
           <SolidColorBrush x:Key="Alarm" Color="#A93226" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
@@ -33,10 +33,10 @@
           <SolidColorBrush x:Key="Mist" Color="#9FB2AC" />
           <SolidColorBrush x:Key="Hairline" Color="#1FE8F0ED" />
           <SolidColorBrush x:Key="Outline" Color="#6F857E" />
-          <SolidColorBrush x:Key="Tide" Color="#74CDBB" />
-          <SolidColorBrush x:Key="TideDeep" Color="#8ED9CA" />
+          <SolidColorBrush x:Key="Tide" Color="#7BD3A4" />
+          <SolidColorBrush x:Key="TideDeep" Color="#93DEB6" />
           <SolidColorBrush x:Key="OnTide" Color="#06231D" />
-          <SolidColorBrush x:Key="Shallows" Color="#1F332E" />
+          <SolidColorBrush x:Key="Shallows" Color="#1E3429" />
           <SolidColorBrush x:Key="Alarm" Color="#F1948A" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>

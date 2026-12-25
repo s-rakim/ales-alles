@@ -104,9 +104,9 @@ sealed unsafe class WindowsPlatform : IPlatform
 
     // Pill window
 
-    public bool PrepareOverlay(Window window)
+    public void PrepareOverlay(Window window)
     {
-        if (window.TryGetPlatformHandle()?.Handle is not { } hwnd || hwnd == 0) return false;
+        if (window.TryGetPlatformHandle()?.Handle is not { } hwnd || hwnd == 0) return;
         SetWindowLongPtrW(hwnd, ExStyle, GetWindowLongPtrW(hwnd, ExStyle) & ~AppWindow | NoActivate | ToolWindow);
         Win32Properties.AddWndProcHookCallback(window, static (nint _, uint message, nint _, nint _, ref bool handled) =>
         {
@@ -114,9 +114,11 @@ sealed unsafe class WindowsPlatform : IPlatform
             handled = true;
             return 3; // handle the click without activating the window
         });
-        // Without this the glass would show itself. Windows 10 before version 2004 refuses, and gets frosted glass instead.
-        return SetWindowDisplayAffinity(hwnd, ExcludeFromCapture);
     }
+
+    /// <remarks>Windows 10 before version 2004 refuses, and gets frosted glass instead.</remarks>
+    public bool SeeBehind(Window window, bool on) =>
+        window.TryGetPlatformHandle()?.Handle is { } hwnd && hwnd != 0 && SetWindowDisplayAffinity(hwnd, on ? ExcludeFromCapture : 0) && on;
 
     public bool GrabScreen(PixelRect area, byte[] pixels)
     {

@@ -22,6 +22,8 @@ sealed unsafe class InputHook : IDisposable
     Action<Chord?>? _capture;
 
     public Chord Hotkey { get; set; }
+    /// <summary>Lets tests press keys. Normally keys sent by programs, Alles included, are ignored.</summary>
+    public bool TrustInjected { get; set; }
     public event Action? HotkeyDown;
     public event Action? HotkeyUp;
     public event Action? UserActed;
@@ -54,7 +56,7 @@ sealed unsafe class InputHook : IDisposable
         if (code >= 0 && _current is { } hook)
         {
             var key = (HookKey*)l;
-            if ((key->Flags & Injected) == 0 && hook.Handle((ushort)key->Vk, w is KeyDown or SysKeyDown)) return 1;
+            if (((key->Flags & Injected) == 0 || hook.TrustInjected) && hook.Handle((ushort)key->Vk, w is KeyDown or SysKeyDown)) return 1;
         }
         return CallNextHookEx(0, code, w, l);
     }

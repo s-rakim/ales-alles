@@ -6,8 +6,11 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
 using Avalonia.Markup.Xaml;
+using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Styling;
+using Avalonia.Themes.Fluent;
 
 namespace Alles.App;
 
@@ -52,7 +55,21 @@ public partial class App : Application
         {
             ThemeChoice.Light => ThemeVariant.Light, ThemeChoice.Dark => ThemeVariant.Dark, _ => ThemeVariant.Default,
         };
+        UseTint(_host.Settings.Tint);
         if (_host.Settings.PillSize == 0) _pill!.Hide(); else _pill!.Show();
+    }
+
+    readonly ResourceInclude _blue = new(new Uri("avares://Alles/")) { Source = new Uri("avares://Alles/Blue.axaml") };
+
+    /// <summary>Recolours the settings window. The pill takes its colour from settings directly.</summary>
+    public void UseTint(Tint tint)
+    {
+        var blue = tint == Tint.Blue;
+        if (blue && !Resources.MergedDictionaries.Contains(_blue)) Resources.MergedDictionaries.Add(_blue);
+        if (!blue) Resources.MergedDictionaries.Remove(_blue);
+        var palettes = Styles.OfType<FluentTheme>().First().Palettes;
+        palettes[ThemeVariant.Light].Accent = Color.Parse(blue ? "#1D5FC4" : "#16704A");
+        palettes[ThemeVariant.Dark].Accent = Color.Parse(blue ? "#4C86DB" : "#3F9E6E");
     }
 
     void ShowSettings(string? page)

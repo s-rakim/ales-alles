@@ -6,6 +6,7 @@ namespace Alles.Core.Data;
 
 public enum HotkeyMode { Toggle, Hold }
 public enum ThemeChoice { System, Light, Dark }
+public enum Tint { Green, Blue }
 public enum ActionKind { EnterText, PressKeys, Open, Wait }
 
 public sealed class DictionaryEntry
@@ -40,6 +41,7 @@ public sealed class Settings
     public double? PillY { get; set; }
     public bool LiveGlass { get; set; } = true;
     public ThemeChoice Theme { get; set; }
+    public Tint Tint { get; set; }
     public bool Sounds { get; set; } = true;
     public bool AutoPunctuation { get; set; } = true;
     public bool TrimShortPhrases { get; set; } = true;

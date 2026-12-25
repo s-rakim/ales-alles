@@ -18,10 +18,11 @@ public partial class PillWindow : Window
     public static readonly StyledProperty<IBrush> HoverProperty = AvaloniaProperty.Register<PillWindow, IBrush>(nameof(Hover), DarkHover);
 
     const double FullLevel = 0.84;
+    static readonly TimeSpan Smooth = TimeSpan.FromMilliseconds(16), Calm = TimeSpan.FromMilliseconds(33);
 
     readonly IPlatform? _platform;
     readonly Host? _host;
-    readonly DispatcherTimer _frames = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16) };
+    readonly DispatcherTimer _frames = new(DispatcherPriority.Render) { Interval = Smooth };
     ScreenBehind? _behind;
     bool _overDark, _still;
     PixelPoint _grabbedAt, _origin;
@@ -134,11 +135,14 @@ public partial class PillWindow : Window
         var target = wet ? FullLevel : 0;
         // Fills over about 400 ms and drains faster.
         Glass.Level = _still ? target : Approach(Glass.Level, target, wet ? .13 : .22);
-        Glass.Voice = _still ? 0 : Approach(Glass.Voice, _host.State == PillState.Listening ? _host.Voice : 0, .22);
+        Glass.Voice = _still ? 0 : Approach(Glass.Voice, _host.State == PillState.Listening ? _host.Voice : 0, _frames.Interval == Calm ? .39 : .22);
         Glass.Darkness = _still ? (_overDark ? 1 : 0) : Approach(Glass.Darkness, _overDark ? 1 : 0, .16);
         UpdateInk();
         Glass.InvalidateVisual();
-        if (_behind is not null) _behind.Lively = wet;
+        // Filling and draining deserve smooth motion. Gentle ripples look the same at half the work.
+        var pace = Glass.Level == target ? Calm : Smooth;
+        if (_frames.Interval != pace) _frames.Interval = pace;
+        if (_behind is not null) _behind.Dictating = wet;
         if ((!wet || _still) && Glass.Level == target && Glass.Darkness is 0 or 1 && Glass.Voice == 0) _frames.Stop();
     }
 

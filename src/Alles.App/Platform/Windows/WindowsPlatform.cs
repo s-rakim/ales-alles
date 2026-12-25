@@ -24,6 +24,20 @@ sealed unsafe class WindowsPlatform : IPlatform
     PixelSize _grabSize;
 
     public IEditor Editor { get; } = new WindowsEditor();
+
+    public WindowsPlatform() => RunAtFullSpeed();
+
+    /// <summary>
+    /// Alles never has the active window, so Windows 11 would treat it as background work and move it to slow cores.
+    /// </summary>
+    public static bool RunAtFullSpeed()
+    {
+        const int powerThrottling = 4;
+        const uint executionSpeed = 1;
+        var info = new PowerThrottling { Version = 1, ControlMask = executionSpeed, StateMask = 0 };
+        return SetProcessInformation(GetCurrentProcess(), powerThrottling, &info, (uint)sizeof(PowerThrottling));
+    }
+
     public IReadOnlyList<Microphone> Microphones() => WindowsMicrophone.List();
     public IMicrophoneStream OpenMicrophone(string? id) => new WindowsMicrophone(id);
 

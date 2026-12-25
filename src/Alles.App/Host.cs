@@ -122,7 +122,14 @@ public sealed partial class Host : ObservableObject, IDisposable
             var engine = await Task.Run(() =>
             {
                 old?.Dispose();
-                return new SpeechEngine(model, Installer.FolderOf(model), DetectorPath(Store.ModelsFolder), Settings.PauseSeconds);
+                var folder = Installer.FolderOf(model);
+                if (Settings.ThreadsMeasuredWith != model.Id)
+                {
+                    Settings.Threads = SpeechEngine.FindBestThreads(model, folder);
+                    Settings.ThreadsMeasuredWith = model.Id;
+                    OnUi(Save);
+                }
+                return new SpeechEngine(model, folder, DetectorPath(Store.ModelsFolder), Settings.PauseSeconds, Settings.Threads);
             });
             if (load != _loads) { engine.Dispose(); return; }
             engine.Heard += _session.Hear;
@@ -242,6 +249,15 @@ public sealed partial class Host : ObservableObject, IDisposable
         OnPropertyChanged(nameof(ButtonHint));
         Save();
     }
+
+    public void ApplyPause()
+    {
+        if (_engine is { } engine) engine.PauseSeconds = Settings.PauseSeconds;
+        Save();
+    }
+
+    /// <summary>How long the last phrase took, which tells a slow PC apart from other problems.</summary>
+    public Timing? LastPhrase => _engine?.LastPhrase;
 
     public void ApplyLook() { LookChanged?.Invoke(); Save(); }
     public void ApplyDictionary() { _session.ReloadDictionary(); Save(); }

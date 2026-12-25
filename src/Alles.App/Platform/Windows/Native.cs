@@ -41,6 +41,12 @@ static unsafe partial class Native
         public uint Used, Important, Colors;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public struct PowerThrottling { public uint Version, ControlMask, StateMask; }
+
+    [LibraryImport("kernel32.dll")] public static partial nint GetCurrentProcess();
+    [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] public static partial bool SetProcessInformation(nint process, int kind, PowerThrottling* info, uint size);
+
     public const uint KeyUp = 2, Unicode = 4, Extended = 1;
 
     [LibraryImport("user32.dll", SetLastError = true)] public static partial uint SendInput(uint count, Input* inputs, int size);

@@ -11,7 +11,7 @@ namespace Alles.App.Ui;
 /// </summary>
 public sealed class ScreenBehind(IPlatform platform, Action<SKImage, double> changed) : IDisposable
 {
-    const int Fast = 33, Slow = 90, Resting = 220;
+    const int Lively = 100, Slow = 90, Resting = 220;
 
     readonly ManualResetEventSlim _wake = new();
     readonly Lock _gate = new();
@@ -19,8 +19,8 @@ public sealed class ScreenBehind(IPlatform platform, Action<SKImage, double> cha
     volatile bool _stopped;
     Thread? _thread;
 
-    /// <summary>True while the pill is animating anyway, which makes a higher rate worthwhile.</summary>
-    public bool Lively { get; set; }
+    /// <summary>True while dictating, when recognising speech needs the processor more than the glass does.</summary>
+    public bool Dictating { get; set; }
 
     public void Watch(PixelRect area)
     {
@@ -52,7 +52,7 @@ public sealed class ScreenBehind(IPlatform platform, Action<SKImage, double> cha
                 else unchanged++;
             }
             _wake.Reset();
-            _wake.Wait(Lively ? Fast : unchanged > 20 ? Resting : Slow);
+            _wake.Wait(Dictating ? Lively : unchanged > 20 ? Resting : Slow);
         }
     }
 

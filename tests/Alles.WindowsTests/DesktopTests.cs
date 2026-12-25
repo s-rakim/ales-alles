@@ -214,6 +214,7 @@ public sealed class DesktopTests(ITestOutputHelper output) : IDisposable
         Ui(() => { host!.State = PillState.Listening; return 0; });
         Thread.Sleep(1500);
         Composite("glass-listening");
+        using (var me = Process.GetCurrentProcess()) output.WriteLine($"Processor for live glass while listening: {Processor(me, 3):P0} of one core");
         Assert.Equal(1, Ui(() => pill!.Surface.Level > .8 ? 1 : 0));
 
         // With live glass off the pill belongs in screenshots, and covers what was behind it.
@@ -242,8 +243,8 @@ public sealed class DesktopTests(ITestOutputHelper output) : IDisposable
         return x.Zip(y).Count(p => Math.Abs(p.First.Red - p.Second.Red) + Math.Abs(p.First.Green - p.Second.Green) + Math.Abs(p.First.Blue - p.Second.Blue) > 24) / (double)x.Length;
     }
 
-    [DesktopFact]
-    public async Task The_finished_app_types_what_is_spoken()
+    [DesktopTheory, InlineData("parakeet-en"), InlineData("fast-en")]
+    public async Task The_finished_app_types_what_is_spoken(string modelId)
     {
         var exe = Environment.GetEnvironmentVariable("ALLES_EXE");
         Assert.True(File.Exists(exe), "Set ALLES_EXE to the published Alles.exe");
@@ -251,10 +252,10 @@ public sealed class DesktopTests(ITestOutputHelper output) : IDisposable
         // Downloads the real model through the app's own installer, checksums included.
         var clock = Stopwatch.StartNew();
         var store = new Store(_folder);
-        await new ModelInstaller(store.ModelsFolder).InstallAsync(ModelCatalog.All[0], new Progress<double>(), CancellationToken.None);
+        await new ModelInstaller(store.ModelsFolder).InstallAsync(ModelCatalog.Find(modelId), new Progress<double>(), CancellationToken.None);
         output.WriteLine($"Model installed in {clock.Elapsed.TotalSeconds:0} s");
         // Live glass off, so the pill shows up in the pictures.
-        store.Save(new Settings { LiveGlass = false });
+        store.Save(new Settings { LiveGlass = false, ModelId = modelId });
 
         var speech = Path.Combine(_folder, "speech.wav");
         Speak(speech, "Please bring the signed forms on Thursday morning.", "We also need a projector for the second room.", "Scratch that.",
@@ -268,7 +269,12 @@ public sealed class DesktopTests(ITestOutputHelper output) : IDisposable
             var pill = Desktop.WaitFor("the pill", () => Mine().FirstOrDefault(), 60);
             Thread.Sleep(1500);
             Assert.Equal(app.Window, Desktop.GetForegroundWindow());
-            Desktop.Shoot("app-1-started");
+            Desktop.Shoot($"app-1-started-{modelId}");
+
+            // Wait for the model to load and settle, then see what Alles costs while doing nothing.
+            Desktop.WaitFor("thread tuning", () => store.Load().ThreadsMeasuredWith, 60);
+            Thread.Sleep(5000);
+            output.WriteLine($"Threads: {store.Load().Threads}, processor while resting: {Processor(alles, 3):P1} of one core");
 
             // One click, even if the model is still loading.
             clock.Restart();
@@ -278,19 +284,19 @@ public sealed class DesktopTests(ITestOutputHelper output) : IDisposable
             var editor = new WindowsEditor();
             string Text() => editor.Read()?.Text.Trim() ?? "";
             Desktop.WaitFor("the first sentence", () => Text().Contains("signed forms", StringComparison.OrdinalIgnoreCase) ? "yes" : null, 60);
-            Desktop.Shoot("app-2-listening");
+            Desktop.Shoot($"app-2-listening-{modelId}");
             Desktop.WaitFor("the last sentence", () => Text().Contains("come early", StringComparison.OrdinalIgnoreCase) ? "yes" : null, 60);
             Thread.Sleep(1500);
-            Desktop.Shoot("app-3-done");
+            Desktop.Shoot($"app-3-done-{modelId}");
             output.WriteLine($"Typed after {clock.Elapsed.TotalSeconds:0.0} s: {Text()}");
-            Assert.Contains("Thursday morning", Text());
+            Assert.Contains("Thursday morning", Text(), StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("projector", Text(), StringComparison.OrdinalIgnoreCase);
 
             // Opening Alles again brings up settings in the copy that is already running.
             using (var second = Process.Start(new ProcessStartInfo(exe!, $"--data \"{_folder}\""))!) Assert.True(second.WaitForExit(30000), "The second copy kept running");
             Desktop.WaitFor("the settings window", () => Mine().Length > 1 ? "yes" : null);
             Thread.Sleep(1500);
-            Desktop.Shoot("app-4-settings");
+            Desktop.Shoot($"app-4-settings-{modelId}");
             alles.Refresh();
             output.WriteLine($"Memory in use: {alles.WorkingSet64 / 1_000_000} MB");
         }
@@ -299,6 +305,18 @@ public sealed class DesktopTests(ITestOutputHelper output) : IDisposable
             if (!alles.HasExited) { alles.Kill(true); alles.WaitForExit(5000); }
         }
     }
+
+    static double Processor(Process process, double seconds)
+    {
+        process.Refresh();
+        var before = process.TotalProcessorTime;
+        Thread.Sleep(TimeSpan.FromSeconds(seconds));
+        process.Refresh();
+        return (process.TotalProcessorTime - before).TotalSeconds / seconds;
+    }
+
+    [DesktopFact]
+    public void Windows_is_told_not_to_slow_Alles_down() => Assert.True(WindowsPlatform.RunAtFullSpeed());
 
     /// <summary>Has a Windows voice read the sentences, with pauses between them.</summary>
     static void Speak(string path, params string[] sentences)

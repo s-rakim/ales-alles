@@ -381,6 +381,16 @@ public class StorageTests : IDisposable
         Assert.Equal("Çelik", loaded.Dictionary[0].Term);
     }
 
+    [Theory]
+    [InlineData("""{ "PauseSeconds": 0.6 }""", 0.5)]
+    [InlineData("""{ "PauseSeconds": 0.9 }""", 0.9)]
+    [InlineData("""{ "PauseSeconds": 0.6, "ThreadsMeasuredWith": "fast-en" }""", 0.6)]
+    public void Old_installs_get_the_shorter_pause_unless_it_was_chosen(string saved, double pause)
+    {
+        File.WriteAllText(Path.Combine(_folder, "settings.json"), saved);
+        Assert.Equal(pause, new Store(_folder).Load().PauseSeconds);
+    }
+
     [Fact]
     public void A_damaged_settings_file_is_kept_aside()
     {

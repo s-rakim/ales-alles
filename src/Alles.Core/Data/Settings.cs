@@ -45,7 +45,10 @@ public sealed class Settings
     public bool Sounds { get; set; } = true;
     public bool AutoPunctuation { get; set; } = true;
     public bool TrimShortPhrases { get; set; } = true;
-    public double PauseSeconds { get; set; } = 0.6;
+    public double PauseSeconds { get; set; } = 0.5;
+    /// <summary>Quickest thread count on this PC, and the model it was measured with.</summary>
+    public int Threads { get; set; } = 2;
+    public string? ThreadsMeasuredWith { get; set; }
     public bool KeepHistory { get; set; } = true;
     public List<DictionaryEntry> Dictionary { get; set; } = [];
     public List<Automation> Automations { get; set; } = [];
@@ -68,7 +71,12 @@ public sealed class Store(string folder)
         try
         {
             if (File.Exists(SettingsPath))
-                return JsonSerializer.Deserialize<Settings>(File.ReadAllText(SettingsPath), Json) ?? new Settings();
+            {
+                var loaded = JsonSerializer.Deserialize<Settings>(File.ReadAllText(SettingsPath), Json) ?? new Settings();
+                // Version 1.0 waited 0.6 s by default and never measured threads. Give those installs the shorter wait too.
+                if (loaded is { ThreadsMeasuredWith: null, PauseSeconds: 0.6 }) loaded.PauseSeconds = new Settings().PauseSeconds;
+                return loaded;
+            }
         }
         catch (JsonException)
         {

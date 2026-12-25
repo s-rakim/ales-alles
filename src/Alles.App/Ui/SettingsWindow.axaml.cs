@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 
@@ -10,8 +9,6 @@ public partial class SettingsWindow : Window
     public SettingsWindow()
     {
         InitializeComponent();
-        PauseSlider.AddHandler(PointerReleasedEvent, (_, _) => (DataContext as SettingsModel)?.PauseSettled(), RoutingStrategies.Tunnel | RoutingStrategies.Bubble, true);
-        PauseSlider.KeyUp += (_, e) => { if (e.Key is Key.Left or Key.Right or Key.Home or Key.End) (DataContext as SettingsModel)?.PauseSettled(); };
         Closing += (_, _) => (DataContext as SettingsModel)?.StopTest();
     }
 

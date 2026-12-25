@@ -18,7 +18,7 @@ public sealed partial class ModelRow(SpeechModel model) : ObservableObject
     public string Name => model.Name;
     public bool Recommended => model == ModelCatalog.All[0];
     public string Summary => model.Summary;
-    public string Size => $"{model.Bytes / 1_000_000}\u00a0MB";
+    public string Size => $"{model.DownloadBytes / 1_000_000}\u00a0MB";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CanDownload), nameof(CanUse), nameof(CanRemove))] bool _installed;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CanUse), nameof(CanRemove))] bool _inUse;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CanDownload), nameof(ProgressText))] bool _downloading;
@@ -60,11 +60,12 @@ public sealed partial class SettingsModel : ObservableObject
     public SettingsModel(Host host, IPlatform platform)
     {
         (_host, _platform) = (host, platform);
-        Models = [.. ModelCatalog.All.Select(m => new ModelRow(m))];
+        Models = [.. ModelCatalog.All.Where(m => !m.Retired || host.Installer.IsInstalled(m)).Select(m => new ModelRow(m))];
         RefreshModels();
         Entries = new(S.Dictionary);
         Automations = new(S.Automations);
         host.HistoryChanged += RefreshHistory;
+        host.HistoryChanged += () => { OnPropertyChanged(nameof(SpeedText)); OnPropertyChanged(nameof(HasSpeed)); };
         RefreshHistory();
         RefreshMicrophones();
     }
@@ -174,11 +175,21 @@ public sealed partial class SettingsModel : ObservableObject
     public double Pause
     {
         get => S.PauseSeconds;
-        set { S.PauseSeconds = Math.Round(value, 1); OnPropertyChanged(); OnPropertyChanged(nameof(PauseText)); _host.Save(); }
+        set { S.PauseSeconds = Math.Round(value, 1); OnPropertyChanged(); OnPropertyChanged(nameof(PauseText)); _host.ApplyPause(); }
     }
     public string PauseText => $"{S.PauseSeconds:0.0}\u00a0s";
-    /// <summary>The pause length is fixed when the engine starts, so reload once the slider is released.</summary>
-    public void PauseSettled() { if (_host.State != PillState.NeedsModel) _ = _host.LoadModelAsync(); }
+
+    public bool HasSpeed => _host.LastPhrase is not null;
+    public string SpeedText
+    {
+        get
+        {
+            if (_host.LastPhrase is not { } last) return "";
+            var text = $"Your last {last.SpeechSeconds:0.0} seconds of speech took {last.WorkSeconds:0.0} seconds to recognise.";
+            if (last.WorkSeconds < last.SpeechSeconds * 0.3) return text + " This PC is keeping up well.";
+            return S.ModelId == "fast-en" ? text + " This PC is working hard. Closing other apps may help." : text + " This PC is working hard, so “English, fast” would suit it better.";
+        }
+    }
 
     public ObservableCollection<ModelRow> Models { get; }
     public bool NeedsModel => !Models.Any(m => m.Installed);

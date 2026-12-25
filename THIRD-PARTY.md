@@ -63,6 +63,7 @@ Under the MIT License, whose text appears above under Silero VAD:
 - .NET runtime, CommunityToolkit.Mvvm, SkiaSharp and HarfBuzzSharp: Copyright (c) .NET Foundation, Microsoft Corporation and contributors
 - ONNX Runtime: Copyright (c) Microsoft Corporation
 - Avalonia: Copyright (c) The AvaloniaUI Project
+- SharpZipLib: Copyright (c) 2000-2022 SharpZipLib Contributors
 - MicroCom: Copyright (c) 2021 Nikita Tsukanov
 - NAudio: Copyright (c) 2026 Mark Heath
 - Interop.UIAutomationClient: Copyright (c) 2019 Roman
@@ -75,4 +76,4 @@ Under other licences:
 
 ## Downloaded by the app
 
-NVIDIA Parakeet TDT 0.6B v2 and v3 (CC BY 4.0) and Moonshine base (MIT), in the ONNX conversions published by the sherpa-onnx project.
+NVIDIA Parakeet TDT 0.6B v2 and v3 and Parakeet TDT-CTC 110M (CC BY 4.0), in the ONNX conversions published by the sherpa-onnx project.

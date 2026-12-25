@@ -112,6 +112,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
 
+            <TextBlock Classes="help" Text="{Binding SpeedText}" IsVisible="{Binding HasSpeed}" Margin="0,12,0,0" />
             <TextBlock Classes="group" Text="Microphone" Margin="0,28,0,12" />
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
               <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Microphones}" SelectedItem="{Binding Microphone}" AutomationProperties.Name="Microphone">
@@ -124,7 +125,7 @@
             <Border Classes="row last" Margin="0,8,0,0"><Grid ColumnDefinitions="*,Auto,Auto">
               <StackPanel Spacing="2"><TextBlock Classes="name" Text="Pause before typing" /><TextBlock Classes="help" Text="Make this longer if sentences get cut in half." /></StackPanel>
               <TextBlock Grid.Column="1" Classes="value" Text="{Binding PauseText}" Margin="16,0,12,0" />
-              <Slider x:Name="PauseSlider" Grid.Column="2" Width="190" Minimum="0.3" Maximum="1.5" TickFrequency="0.1" IsSnapToTickEnabled="True" Value="{Binding Pause}" VerticalAlignment="Center" AutomationProperties.Name="Pause before typing" />
+              <Slider Grid.Column="2" Width="190" Minimum="0.3" Maximum="1.5" TickFrequency="0.1" IsSnapToTickEnabled="True" Value="{Binding Pause}" VerticalAlignment="Center" AutomationProperties.Name="Pause before typing" />
             </Grid></Border>
           </StackPanel>
         </ScrollViewer>

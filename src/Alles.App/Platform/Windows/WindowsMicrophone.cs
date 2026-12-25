@@ -38,8 +38,8 @@ sealed class WindowsMicrophone : IMicrophoneStream
             MMDevice? device = null;
             // A chosen microphone that is unplugged falls back to the default one.
             if (id is not null) try { device = devices.GetDevice(id) is { State: DeviceState.Active } d ? d : null; } catch (COMException) { }
-            device ??= devices.HasDefaultAudioEndpoint(DataFlow.Capture, Role.Communications)
-                ? devices.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Communications)
+            device ??= devices.HasDefaultAudioEndpoint(DataFlow.Capture, Role.Console)
+                ? devices.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Console)
                 : throw new UserProblem("No microphone found. Plug one in and try again");
             _capture = new WasapiRecorderBuilder().WithDevice(device).WithSharedMode().WithEventSync().WithBufferLength(40).Build();
             _resampler = new Resampler(_capture.WaveFormat.SampleRate);

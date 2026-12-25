@@ -2,7 +2,7 @@
 
 Dictation for Windows. Click into any text field, press `` ` `` and talk. Alles types what you say.
 
-Speech is recognised on your own PC, so audio never leaves it. There is no account and no usage limit. The first run downloads a speech model (661 MB, or 286 MB for the lighter one).
+Speech is recognised on your own PC, so audio never leaves it. There is no account and no usage limit. The first run downloads a speech model (661 MB, or 108 MB for the fast one).
 
 - Say punctuation, or let Alles add it
 - Fix things by voice: "scratch that", "undo that", "select previous sentence", "bold that"

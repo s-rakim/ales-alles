@@ -28,8 +28,10 @@ jobs:
       - name: Test words, storage and interface
         run: dotnet test tests/Alles.Tests --logger "console;verbosity=normal"
       - name: Build Alles.exe
+        if: ${{ !cancelled() }}
         run: dotnet publish src/Alles.App -c Release -r win-x64 -o dist
       - name: Test on the desktop
+        if: ${{ !cancelled() }}
         run: dotnet test tests/Alles.WindowsTests --logger "console;verbosity=detailed"
       - name: Keep the app
         if: always()

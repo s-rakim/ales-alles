@@ -60,6 +60,7 @@ public sealed class InterfaceTests : IDisposable
     static void Keep(SKBitmap picture, string name)
     {
         if (Shots is null) return;
+        Directory.CreateDirectory(Shots);
         using var file = File.Create(Path.Combine(Shots, name + ".png"));
         picture.Encode(file, SKEncodedImageFormat.Png, 100);
     }

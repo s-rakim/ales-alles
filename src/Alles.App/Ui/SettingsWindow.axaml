@@ -1,0 +1,299 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Alles.App.Ui"
+        xmlns:data="using:Alles.Core.Data"
+        xmlns:p="using:Alles.App.Platform"
+        x:Class="Alles.App.Ui.SettingsWindow"
+        x:DataType="ui:SettingsModel"
+        Title="Alles" Width="900" Height="660" MinWidth="740" MinHeight="500"
+        WindowStartupLocation="CenterScreen" Icon="avares://Alles/Assets/alles.ico"
+        Background="{DynamicResource Porcelain}" Foreground="{DynamicResource Ink}">
+  <Grid ColumnDefinitions="196,*">
+    <DockPanel Margin="12,20,12,16">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="10,0,0,20">
+        <Image Source="avares://Alles/Assets/alles.png" Width="28" Height="28" />
+        <TextBlock Text="Alles" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </StackPanel>
+      <TextBlock DockPanel.Dock="Bottom" Classes="help" Margin="10,0" Text="Your voice never&#x0a;leaves this PC." />
+      <ListBox Classes="nav" ItemsSource="{x:Static ui:SettingsModel.Pages}" SelectedItem="{Binding Page}" Background="Transparent" Padding="0" AutomationProperties.Name="Settings pages">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="ui:PageLink">
+            <StackPanel Orientation="Horizontal" Spacing="11">
+              <ui:Icon Kind="{Binding Icon}" Size="17" Foreground="{DynamicResource Mist}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Title}" FontWeight="Medium" VerticalAlignment="Center" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <Border Grid.Column="1" Background="{DynamicResource Sheet}" BorderBrush="{DynamicResource Hairline}" BorderThickness="1,0,0,0">
+      <Panel>
+        <!-- General -->
+        <ScrollViewer IsVisible="{Binding OnGeneral}">
+          <StackPanel Classes="page" Margin="36,26,36,32">
+            <TextBlock Classes="title" Text="General" Margin="0,0,0,14" />
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto,Auto">
+              <StackPanel Spacing="2"><TextBlock Classes="name" Text="Pill size" /><TextBlock Classes="help" Text="Slide all the way left to hide it and use only the shortcut." /></StackPanel>
+              <TextBlock Grid.Column="1" Classes="value" Text="{Binding PillSizeText}" Margin="16,0,12,0" />
+              <Slider Grid.Column="2" Width="190" Minimum="0" Maximum="150" TickFrequency="10" IsSnapToTickEnabled="True" Value="{Binding PillSize}" VerticalAlignment="Center" AutomationProperties.Name="Pill size" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2" Margin="0,0,24,0"><TextBlock Classes="name" Text="Live glass" /><TextBlock Classes="help" Text="The pill bends what’s behind it. It won’t appear in screenshots or shared screens. Turn this off to save battery." /></StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding LiveGlass}" AutomationProperties.Name="Live glass" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="name" Text="Theme" VerticalAlignment="Center" />
+              <ComboBox Grid.Column="1" Width="190" SelectedIndex="{Binding Theme}" AutomationProperties.Name="Theme"><ComboBoxItem Content="Match Windows" /><ComboBoxItem Content="Light" /><ComboBoxItem Content="Dark" /></ComboBox>
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2"><TextBlock Classes="name" Text="Add punctuation for me" /><TextBlock Classes="help" Text="Turn this off if you prefer to say every comma and period." /></StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoPunctuation}" AutomationProperties.Name="Add punctuation for me" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2"><TextBlock Classes="name" Text="No full stop after a few words" /><TextBlock Classes="help" Text="Keeps search boxes and subject lines clean." /></StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding TrimShortPhrases}" AutomationProperties.Name="No full stop after a few words" />
+            </Grid></Border>
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="name" Text="Play a sound when dictation starts and stops" VerticalAlignment="Center" />
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding Sounds}" AutomationProperties.Name="Play a sound when dictation starts and stops" />
+            </Grid></Border>
+            <Border Classes="row last"><Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="name" Text="Open Alles when Windows starts" VerticalAlignment="Center" />
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding StartWithWindows}" AutomationProperties.Name="Open Alles when Windows starts" />
+            </Grid></Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- Voice -->
+        <ScrollViewer IsVisible="{Binding OnVoice}">
+          <StackPanel Margin="36,26,36,32">
+            <TextBlock Classes="title" Text="Voice" Margin="0,0,0,14" />
+            <Border IsVisible="{Binding NeedsModel}" Background="{DynamicResource Shallows}" CornerRadius="10" Padding="16,14" Margin="0,0,0,14">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="name" Text="Download a speech model to start" />
+                <TextBlock Classes="help" Text="It’s a one-time download. After that Alles works without an internet connection." />
+              </StackPanel>
+            </Border>
+            <TextBlock Classes="group" Text="Speech model" />
+            <ItemsControl ItemsSource="{Binding Models}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="ui:ModelRow">
+                  <Border Classes="row"><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <StackPanel Spacing="2" Margin="0,0,20,0">
+                      <TextBlock Classes="name" Text="{Binding Name}" />
+                      <TextBlock Classes="help" Text="{Binding Summary}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                      <TextBlock Classes="value" Text="{Binding Size}" IsVisible="{Binding CanDownload}" />
+                      <Button Classes.primary="{Binding Recommended}" Classes.quiet="{Binding !Recommended}" Content="Download" IsVisible="{Binding CanDownload}" Command="{Binding $parent[ui:SettingsWindow].((ui:SettingsModel)DataContext).DownloadCommand}" CommandParameter="{Binding}" />
+                      <TextBlock Classes="value" Text="{Binding ProgressText}" IsVisible="{Binding Downloading}" />
+                      <Button Classes="quiet" Content="Pause" IsVisible="{Binding Downloading}" Command="{Binding $parent[ui:SettingsWindow].((ui:SettingsModel)DataContext).CancelDownloadCommand}" CommandParameter="{Binding}" />
+                      <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding InUse}">
+                        <ui:Icon Kind="check" Size="16" Stroke="2.4" Foreground="{DynamicResource Tide}" VerticalAlignment="Center" />
+                        <TextBlock Classes="name" Text="In use" Foreground="{DynamicResource Tide}" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <Button Classes="icon" IsVisible="{Binding CanRemove}" AutomationProperties.Name="Remove model" ToolTip.Tip="Remove model" Command="{Binding $parent[ui:SettingsWindow].((ui:SettingsModel)DataContext).RemoveModelCommand}" CommandParameter="{Binding}"><ui:Icon Kind="trash" Size="17" /></Button>
+                      <Button Classes="quiet" Content="Use this" IsVisible="{Binding CanUse}" Command="{Binding $parent[ui:SettingsWindow].((ui:SettingsModel)DataContext).UseCommand}" CommandParameter="{Binding}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="2">
+                      <ProgressBar Minimum="0" Maximum="1" Value="{Binding Progress}" IsVisible="{Binding Downloading}" Margin="0,12,0,0" AutomationProperties.Name="Download progress" />
+                      <TextBlock Classes="problem" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,8,0,0" />
+                    </StackPanel>
+                  </Grid></Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Classes="group" Text="Microphone" Margin="0,28,0,12" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Microphones}" SelectedItem="{Binding Microphone}" AutomationProperties.Name="Microphone">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="p:Microphone"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+              <Button Grid.Column="1" Classes="quiet" Content="{Binding TestLabel}" Command="{Binding ToggleTestCommand}" />
+            </Grid>
+            <ProgressBar Minimum="0" Maximum="1" Value="{Binding TestLevel}" IsVisible="{Binding IsTesting}" Margin="0,12,0,0" AutomationProperties.Name="Microphone level" />
+            <TextBlock Classes="problem" Text="{Binding TestProblem}" IsVisible="{Binding TestProblem, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,8,0,0" />
+            <Border Classes="row last" Margin="0,8,0,0"><Grid ColumnDefinitions="*,Auto,Auto">
+              <StackPanel Spacing="2"><TextBlock Classes="name" Text="Pause before typing" /><TextBlock Classes="help" Text="Make this longer if sentences get cut in half." /></StackPanel>
+              <TextBlock Grid.Column="1" Classes="value" Text="{Binding PauseText}" Margin="16,0,12,0" />
+              <Slider x:Name="PauseSlider" Grid.Column="2" Width="190" Minimum="0.3" Maximum="1.5" TickFrequency="0.1" IsSnapToTickEnabled="True" Value="{Binding Pause}" VerticalAlignment="Center" AutomationProperties.Name="Pause before typing" />
+            </Grid></Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- Shortcut -->
+        <ScrollViewer IsVisible="{Binding OnShortcut}">
+          <StackPanel Margin="36,26,36,32">
+            <TextBlock Classes="title" Text="Shortcut" />
+            <TextBlock Classes="lead" Margin="0,6,0,22" Text="One key starts and stops dictation from any app. While Alles is running, that key no longer types its own character." />
+            <StackPanel Orientation="Horizontal" Spacing="14">
+              <Border Background="{DynamicResource Well}" BorderBrush="{DynamicResource Outline}" BorderThickness="1,1,1,3" CornerRadius="10" MinWidth="84" Height="64" Padding="20,0">
+                <TextBlock Text="{Binding HotkeyText}" FontSize="22" FontWeight="Medium" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <Button Classes="quiet" Content="{Binding CaptureLabel}" Command="{Binding CaptureHotkeyCommand}" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Spacing="6" Margin="0,26,0,0">
+              <RadioButton GroupName="mode" IsChecked="{Binding TapMode}" Content="Tap to start, tap again to stop" />
+              <RadioButton GroupName="mode" IsChecked="{Binding HoldMode}" Content="Hold while speaking" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- Dictionary -->
+        <ScrollViewer IsVisible="{Binding OnDictionary}">
+          <StackPanel Margin="36,26,36,32">
+            <TextBlock Classes="title" Text="Dictionary" />
+            <TextBlock Classes="lead" Margin="0,6,0,20" Text="Add names, products and jargon so they’re always spelled your way." />
+            <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="10">
+              <StackPanel Spacing="5"><Label Target="Term" Padding="0" Content="Write it as" /><TextBox x:Name="Term" Text="{Binding NewTerm}" PlaceholderText="Siobhán" /></StackPanel>
+              <StackPanel Grid.Column="1" Spacing="5"><Label Target="Heard" Padding="0" Content="If Alles hears (optional)" /><TextBox x:Name="Heard" Text="{Binding NewSoundsLike}" PlaceholderText="shiv on, chevron" /></StackPanel>
+              <Button Grid.Column="2" Classes="primary" Content="Add word" Command="{Binding AddEntryCommand}" IsDefault="{Binding OnDictionary}" VerticalAlignment="Bottom" />
+            </Grid>
+            <TextBlock Classes="help" Text="No words yet. Start with a name Alles keeps getting wrong." IsVisible="{Binding !HasEntries}" Margin="0,24,0,0" />
+            <ItemsControl ItemsSource="{Binding Entries}" Margin="0,12,0,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="data:DictionaryEntry">
+                  <Border Classes="row" Padding="0,8"><Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="10">
+                    <TextBlock Classes="name" Text="{Binding Term}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Classes="help" Text="{Binding SoundsLike}" VerticalAlignment="Center" />
+                    <Button Grid.Column="2" Classes="icon" AutomationProperties.Name="Remove word" ToolTip.Tip="Remove word" Command="{Binding $parent[ui:SettingsWindow].((ui:SettingsModel)DataContext).RemoveEntryCommand}" CommandParameter="{Binding}"><ui:Icon Kind="trash" Size="17" /></Button>
+                  </Grid></Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- Automations -->
+        <ScrollViewer IsVisible="{Binding OnAutomations}">
+          <Panel Margin="36,26,36,32">
+            <StackPanel IsVisible="{Binding NotEditing}">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="title" Text="Automations" />
+                <Button Grid.Column="1" Classes="primary" Content="New automation" Command="{Binding EditAutomationCommand}" CommandParameter="{x:Null}" />
+              </Grid>
+              <TextBlock Classes="lead" Margin="0,6,0,14" Text="Say a phrase on its own and Alles types, presses keys or opens things for you." />
+              <TextBlock Classes="help" Text="Nothing here yet. An email signature is a good first one." IsVisible="{Binding !HasAutomations}" Margin="0,10,0,0" />
+              <ItemsControl ItemsSource="{Binding Automations}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="data:Automation">
+                    <Border Classes="row" Padding="0,10"><Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Spacing="2">
+                        <TextBlock Classes="name" Text="{Binding Phrases[0], StringFormat='“{0}”'}" />
+                        <TextBlock Classes="help" Text="{Binding Actions[0].Value}" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="quiet" Content="Edit" Command="{Binding $parent[ui:SettingsWindow].((ui:SettingsModel)DataContext).EditAutomationCommand}" CommandParameter="{Binding}" />
+                    </Grid></Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding Editing}">
+              <TextBlock Classes="title" Text="{Binding DraftTitle}" Margin="0,0,0,20" />
+              <TextBlock Classes="group" Text="When I say" Margin="0,0,0,8" />
+              <ItemsControl ItemsSource="{Binding DraftPhrases}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="ui:PhraseDraft">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="0,0,0,8">
+                      <TextBox Text="{Binding Text}" PlaceholderText="sign off" AutomationProperties.Name="Phrase" />
+                      <Button Grid.Column="1" Classes="icon" AutomationProperties.Name="Remove phrase" ToolTip.Tip="Remove phrase" Command="{Binding $parent[ui:SettingsWindow].((ui:SettingsModel)DataContext).RemovePhraseCommand}" CommandParameter="{Binding}"><ui:Icon Kind="trash" Size="17" /></Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Classes="quiet" Content="Add phrase" Command="{Binding AddPhraseCommand}" />
+              <TextBlock Classes="group" Text="Do this, in order" Margin="0,26,0,8" />
+              <ItemsControl ItemsSource="{Binding DraftActions}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="ui:ActionDraft">
+                    <Grid ColumnDefinitions="150,*,Auto" ColumnSpacing="6" Margin="0,0,0,8">
+                      <ComboBox ItemsSource="{x:Static ui:ActionDraft.Kinds}" SelectedIndex="{Binding Kind}" HorizontalAlignment="Stretch" VerticalAlignment="Top" AutomationProperties.Name="Action" />
+                      <TextBox Grid.Column="1" Text="{Binding Value}" AcceptsReturn="{Binding ManyLines}" TextWrapping="Wrap" MaxHeight="160" PlaceholderText="{Binding Hint}" AutomationProperties.Name="Value" />
+                      <Button Grid.Column="2" Classes="icon" VerticalAlignment="Top" AutomationProperties.Name="Remove action" ToolTip.Tip="Remove action" Command="{Binding $parent[ui:SettingsWindow].((ui:SettingsModel)DataContext).RemoveActionCommand}" CommandParameter="{Binding}"><ui:Icon Kind="trash" Size="17" /></Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Classes="quiet" Content="Add action" Command="{Binding AddActionCommand}" />
+              <TextBlock Classes="problem" Text="{Binding DraftProblem}" IsVisible="{Binding DraftProblem, Converter={x:Static ObjectConverters.IsNotNull}}" Margin="0,18,0,0" />
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" Margin="0,24,0,0">
+                <Button Classes="primary" Content="Save automation" Command="{Binding SaveAutomationCommand}" />
+                <Button Grid.Column="1" Classes="quiet" Content="Cancel" Command="{Binding CancelAutomationCommand}" />
+                <Button Grid.Column="3" Classes="quiet" Content="Delete automation" Command="{Binding DeleteAutomationCommand}" IsVisible="{Binding !IsNew}" />
+              </Grid>
+            </StackPanel>
+          </Panel>
+        </ScrollViewer>
+
+        <!-- Commands -->
+        <DockPanel IsVisible="{Binding OnCommands}" Margin="36,26,0,0">
+          <StackPanel DockPanel.Dock="Top" Margin="0,0,36,6">
+            <TextBlock Classes="title" Text="Commands" />
+            <TextBlock Classes="lead" Margin="0,6,0,16" Text="Say punctuation mid-sentence. Pause before and after anything else, so Alles can tell it from what you’re writing." />
+            <TextBox Text="{Binding CommandSearch}" PlaceholderText="Search commands" AutomationProperties.Name="Search commands" />
+            <TextBlock Classes="help" Text="No command matches that." IsVisible="{Binding NoCommands}" Margin="0,20,0,0" />
+          </StackPanel>
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding CommandGroups}" Margin="0,0,36,32">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="ui:CommandGroup">
+                  <StackPanel Margin="0,18,0,6">
+                    <TextBlock Classes="group" Text="{Binding Title}" Margin="0,0,0,4" />
+                    <ItemsControl ItemsSource="{Binding Lines}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="ui:CommandLine">
+                          <Border Classes="row" Padding="0,8"><Grid ColumnDefinitions="5*,6*" ColumnSpacing="20">
+                            <TextBlock Classes="name" Text="{Binding Say}" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="1" Text="{Binding Does}" Foreground="{DynamicResource Mist}" TextWrapping="Wrap" />
+                          </Grid></Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+
+        <!-- History -->
+        <DockPanel IsVisible="{Binding OnHistory}" Margin="36,26,0,0">
+          <StackPanel DockPanel.Dock="Top" Margin="0,0,36,0">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="title" Text="History" />
+              <Button Grid.Column="1" Classes="quiet" Content="Clear history" IsVisible="{Binding HasHistory}">
+                <Button.Flyout><Flyout Placement="BottomEdgeAlignedRight">
+                  <StackPanel Spacing="12" MaxWidth="260" Margin="4">
+                    <TextBlock TextWrapping="Wrap" Text="Delete everything you’ve dictated from this list? This can’t be undone." />
+                    <Button Classes="primary" Content="Delete history" Command="{Binding ClearHistoryCommand}" />
+                  </StackPanel>
+                </Flyout></Button.Flyout>
+              </Button>
+            </Grid>
+            <TextBlock Classes="lead" Margin="0,6,0,0" Text="{Binding HistorySummary}" />
+            <Border Classes="row"><Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="name" Text="Keep a copy of what I dictate" VerticalAlignment="Center" />
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding KeepHistory}" AutomationProperties.Name="Keep a copy of what I dictate" />
+            </Grid></Border>
+            <TextBlock Classes="help" Text="Anything you dictate shows up here, ready to copy." IsVisible="{Binding !HasHistory}" Margin="0,20,0,0" />
+          </StackPanel>
+          <ListBox ItemsSource="{Binding HistoryRows}" Background="Transparent" Padding="0,0,36,24">
+            <ListBox.Styles><Style Selector="ListBoxItem"><Setter Property="Padding" Value="0" /></Style>
+              <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource Ink}" /></Style></ListBox.Styles>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="ui:HistoryRow">
+                <Border Classes="row" Padding="0,8"><Grid ColumnDefinitions="78,*,Auto" ColumnSpacing="6">
+                  <TextBlock Classes="value" FontSize="13" Text="{Binding When}" VerticalAlignment="Top" Margin="0,8,0,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" LineHeight="20" Margin="0,7" />
+                  <Button Grid.Column="2" Classes="icon" Click="CopyText" AutomationProperties.Name="Copy text" ToolTip.Tip="Copy text" VerticalAlignment="Top"><ui:Icon Kind="copy" Size="17" /></Button>
+                </Grid></Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Panel>
+    </Border>
+  </Grid>
+</Window>

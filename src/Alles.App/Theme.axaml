@@ -1,0 +1,142 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <FontFamily x:Key="Text">avares://Alles/Assets/Fonts#Hanken Grotesk</FontFamily>
+      <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
+      <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#5A6E68" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#5A6E68" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#5A6E68" />
+          <SolidColorBrush x:Key="Porcelain" Color="#F3F6F5" />
+          <SolidColorBrush x:Key="Sheet" Color="#FCFDFD" />
+          <SolidColorBrush x:Key="Well" Color="#EDF2F0" />
+          <SolidColorBrush x:Key="Ink" Color="#10231F" />
+          <SolidColorBrush x:Key="Mist" Color="#51655F" />
+          <SolidColorBrush x:Key="Hairline" Color="#1A10231F" />
+          <SolidColorBrush x:Key="Outline" Color="#82948E" />
+          <SolidColorBrush x:Key="Tide" Color="#0D6A5B" />
+          <SolidColorBrush x:Key="TideDeep" Color="#0A574B" />
+          <SolidColorBrush x:Key="OnTide" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Shallows" Color="#DCEBE6" />
+          <SolidColorBrush x:Key="Alarm" Color="#A93226" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#9FB2AC" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#9FB2AC" />
+          <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#9FB2AC" />
+          <SolidColorBrush x:Key="Porcelain" Color="#0F1816" />
+          <SolidColorBrush x:Key="Sheet" Color="#15201D" />
+          <SolidColorBrush x:Key="Well" Color="#0F1816" />
+          <SolidColorBrush x:Key="Ink" Color="#E8F0ED" />
+          <SolidColorBrush x:Key="Mist" Color="#9FB2AC" />
+          <SolidColorBrush x:Key="Hairline" Color="#1FE8F0ED" />
+          <SolidColorBrush x:Key="Outline" Color="#6F857E" />
+          <SolidColorBrush x:Key="Tide" Color="#74CDBB" />
+          <SolidColorBrush x:Key="TideDeep" Color="#8ED9CA" />
+          <SolidColorBrush x:Key="OnTide" Color="#06231D" />
+          <SolidColorBrush x:Key="Shallows" Color="#1F332E" />
+          <SolidColorBrush x:Key="Alarm" Color="#F1948A" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <Style Selector="Window">
+    <Setter Property="FontFamily" Value="{StaticResource Text}" />
+    <Setter Property="FontSize" Value="14" />
+  </Style>
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="30" />
+  </Style>
+  <Style Selector="TextBlock.lead">
+    <Setter Property="Foreground" Value="{DynamicResource Mist}" />
+    <Setter Property="LineHeight" Value="21" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="MaxWidth" Value="560" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="TextBlock.group">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.name"><Setter Property="FontWeight" Value="Medium" /></Style>
+  <Style Selector="TextBlock.help">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="LineHeight" Value="18" />
+    <Setter Property="Foreground" Value="{DynamicResource Mist}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.problem">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource Alarm}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.value">
+    <Setter Property="Foreground" Value="{DynamicResource Mist}" />
+    <Setter Property="FontFeatures" Value="+tnum" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Border.row">
+    <Setter Property="BorderBrush" Value="{DynamicResource Hairline}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="0,14" />
+  </Style>
+  <Style Selector="Border.last"><Setter Property="BorderThickness" Value="0" /></Style>
+
+  <Style Selector="Button.primary, Button.quiet, Button.icon">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="RenderTransform" Value="scale(1)" />
+    <Setter Property="Transitions">
+      <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="0.23,1,0.32,1" /></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Button.primary:pressed, Button.quiet:pressed, Button.icon:pressed"><Setter Property="RenderTransform" Value="scale(0.97)" /></Style>
+  <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Tide}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnTide}" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource TideDeep}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnTide}" />
+  </Style>
+  <Style Selector="Button.quiet /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Shallows}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+  </Style>
+  <Style Selector="Button.icon">
+    <Setter Property="Width" Value="34" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource Mist}" />
+  </Style>
+  <Style Selector="Button.icon /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
+  <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource Shallows}" /></Style>
+  <Style Selector="TextBox, ComboBox"><Setter Property="MinHeight" Value="34" /></Style>
+  <Style Selector="TextBox"><Setter Property="VerticalContentAlignment" Value="Center" /></Style>
+  <Style Selector="ToggleSwitch">
+    <Setter Property="OnContent" Value="" />
+    <Setter Property="OffContent" Value="" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Margin" Value="0,0,-10,0" />
+  </Style>
+
+  <Style Selector="ListBox.nav ListBoxItem">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Margin" Value="0,1" />
+  </Style>
+  <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.nav ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.nav ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Shallows}" />
+    <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+  </Style>
+</Styles>

@@ -1,0 +1,75 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Alles.App.Ui"
+        xmlns:app="using:Alles.App"
+        x:Class="Alles.App.Ui.PillWindow"
+        x:DataType="app:Host"
+        Title="Alles" WindowDecorations="None" CanResize="False" Topmost="True" ShowInTaskbar="False" ShowActivated="False"
+        TransparencyLevelHint="Transparent" TransparencyBackgroundFallback="Transparent" Background="Transparent" SizeToContent="WidthAndHeight">
+  <Window.Styles>
+    <Style Selector="Button.glass">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{Binding $parent[ui:PillWindow].Ink}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="17" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="MinWidth" Value="34" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="RenderTransform" Value="scale(1)" />
+      <Setter Property="Transitions">
+        <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="0.23,1,0.32,1" /></Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.glass /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{Binding $parent[ui:PillWindow].Ink}" />
+      <Setter Property="Transitions">
+        <Transitions><BrushTransition Property="Background" Duration="0:0:0.12" /></Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.glass:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{Binding $parent[ui:PillWindow].Hover}" />
+      <Setter Property="Foreground" Value="{Binding $parent[ui:PillWindow].Ink}" />
+    </Style>
+    <Style Selector="Button.glass:pressed"><Setter Property="RenderTransform" Value="scale(0.97)" /></Style>
+    <Style Selector="Button.glass:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{Binding $parent[ui:PillWindow].Hover}" />
+      <Setter Property="Foreground" Value="{Binding $parent[ui:PillWindow].Ink}" />
+    </Style>
+    <Style Selector="Button.word"><Setter Property="Padding" Value="12,0" /></Style>
+    <Style Selector="TextBlock">
+      <Setter Property="FontSize" Value="14.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{Binding $parent[ui:PillWindow].Ink}" />
+    </Style>
+  </Window.Styles>
+  <Panel>
+    <ui:LiquidGlass x:Name="Glass" />
+    <LayoutTransformControl x:Name="Scale" Margin="{x:Static ui:PillWindow.GlassMargin}">
+      <StackPanel Orientation="Horizontal" Height="46" Margin="4,0,6,0">
+        <Panel x:Name="Grip" Width="24" Background="Transparent" Cursor="SizeAll" ToolTip.Tip="Drag to move">
+          <ui:Icon Kind="grip" Size="18" Stroke="2.4" Opacity="0.55" Foreground="{Binding $parent[ui:PillWindow].Ink}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+        </Panel>
+        <Button x:Name="Main" Classes="glass" VerticalAlignment="Center" Command="{Binding ToggleCommand}" IsVisible="{Binding !IsAsking}"
+                AutomationProperties.Name="{Binding ButtonName}" ToolTip.Tip="{Binding ButtonHint}">
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="10,0,14,0">
+            <ui:Icon Kind="{Binding PillIcon}" Size="18" Foreground="{Binding $parent[ui:PillWindow].Ink}" />
+            <TextBlock Text="{Binding PillText}" MinWidth="106" MaxWidth="420" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Button>
+        <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding IsAsking}">
+          <TextBlock Text="{Binding Question}" Margin="8,0,6,0" />
+          <Button Classes="glass word" Content="Remove" Command="{Binding ApplyEditCommand}" />
+          <Button Classes="glass word" Content="Keep" Command="{Binding CancelEditCommand}" />
+        </StackPanel>
+        <Border Width="1" Height="18" Margin="2,0,4,0" Background="{Binding $parent[ui:PillWindow].Ink}" Opacity="0.18" VerticalAlignment="Center" />
+        <Button Classes="glass" VerticalAlignment="Center" Command="{Binding ShowSettingsCommand}" AutomationProperties.Name="Open settings" ToolTip.Tip="Settings">
+          <ui:Icon Kind="settings" Size="18" Foreground="{Binding $parent[ui:PillWindow].Ink}" />
+        </Button>
+      </StackPanel>
+    </LayoutTransformControl>
+  </Panel>
+</Window>
